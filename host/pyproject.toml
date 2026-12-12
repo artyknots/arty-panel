@@ -1,0 +1,41 @@
+[project]
+name = "arty-host"
+dynamic = ["version"]
+description = "PC companion agent for the arty-panel touch deck (OBS + soundboard over USB serial)"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "pyserial>=3.5",
+    "websocket-client>=1.6",
+    "sounddevice>=0.4.6",
+    "soundfile>=0.12",
+    "numpy>=1.24",
+    "pydantic>=2.5",
+    "PyYAML>=6.0",
+    "textual>=8.0",
+    "pystray>=0.19",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+arty-host = "arty_host.__main__:main"
+
+[project.gui-scripts]
+arty-host-gui = "arty_host.__main__:gui_main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "../VERSION"
+pattern = "(?P<version>\\d+\\.\\d+\\.\\d+)"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arty_host"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

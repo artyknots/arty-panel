@@ -1,0 +1,53 @@
+# Copy to config.yaml and edit. Paths are relative to this file.
+
+console:
+  quiet: false        # true hides routine panel/OBS connection messages
+  show_retries: false # true logs every failed connection attempt
+  retry_reminder: 0   # repeat an unchanged connection error every N seconds; 0 = only once
+
+serial:
+  port: auto       # "auto" picks the CH340 / ESP32 port, or set e.g. COM5
+  baud: 115200
+
+obs:
+  host: localhost
+  port: 4455
+  password: ""      # or set the ARTY_OBS_PASSWORD environment variable
+
+audio:
+  device: null      # null = default output; or a name substring, e.g. "CABLE Input"
+  volume: 0.8       # master volume 0..1
+  sample_rate: 48000
+
+grid:
+  cols: 4
+  rows: 3
+
+pages:
+  - name: Scenes
+    buttons:
+      - label: Starting Soon
+        color: "#8e44ad"
+        action: { type: obs.scene, scene: Starting Soon }
+      - label: Main
+        color: "#2980b9"
+        action: { type: obs.scene, scene: Main }
+      - label: BRB
+        color: "#16a085"
+        action: { type: obs.scene, scene: BRB }
+      - label: Ending
+        color: "#c0392b"
+        action: { type: obs.scene, scene: Ending }
+
+  - name: Sounds
+    buttons:
+      - label: Airhorn
+        color: "#e67e22"
+        action: { type: sound, file: sounds/airhorn.wav }
+      - label: Applause
+        color: "#27ae60"
+        # mode: overlap (default) | restart | stop (press again to stop) | loop
+        action: { type: sound, file: sounds/applause.ogg, volume: 0.6, mode: stop }
+      - label: Stop All
+        color: "#7f8c8d"
+        action: { type: sound.stop }
