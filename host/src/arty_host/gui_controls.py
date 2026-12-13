@@ -60,10 +60,17 @@ class MissionTab(ttk.Frame):
 
         self.time_var = tk.StringVar(value=_time_text(cfg.time))
         self.date_var = tk.StringVar(value=cfg.date.isoformat() if cfg.date else "")
+        self.milliseconds_var = tk.BooleanVar(
+            value=(
+                cfg.show_milliseconds
+                if cfg.show_milliseconds is not None
+                else cfg.date is None
+            )
+        )
         entries = [label_entry]
         for row, title, var, hint in (
             (1, "T-0 time", self.time_var, "HH:MM:SS.fff"),
-            (2, "Date", self.date_var, "YYYY-MM-DD, optional (hides milliseconds)"),
+            (2, "Date", self.date_var, "YYYY-MM-DD"),
         ):
             ttk.Label(form, text=title).grid(row=row, column=0, sticky="w", padx=(0, 10), pady=3)
             line = ttk.Frame(form)
@@ -74,17 +81,25 @@ class MissionTab(ttk.Frame):
         for entry in entries:
             entry.bind("<Return>", lambda _e: self.apply())
 
+        self.milliseconds_check = ttk.Checkbutton(
+            form,
+            text="Show milliseconds",
+            variable=self.milliseconds_var,
+            command=self.change_milliseconds,
+        )
+        self.milliseconds_check.grid(row=3, column=1, sticky="w", pady=(6, 0))
+
         buttons = ttk.Frame(form)
-        buttons.grid(row=3, column=1, sticky="w", pady=(6, 12))
+        buttons.grid(row=4, column=1, sticky="w", pady=(6, 12))
         self.set_btn = ttk.Button(buttons, text="Set", command=self.apply)
         self.set_btn.pack(side="left")
         self.clear_btn = ttk.Button(buttons, text="Clear", command=self.clear)
         self.clear_btn.pack(side="left", padx=(6, 0))
 
-        ttk.Label(form, text="Shows").grid(row=4, column=0, sticky="w", padx=(0, 10))
+        ttk.Label(form, text="Shows").grid(row=5, column=0, sticky="w", padx=(0, 10))
         self.mode_box = ttk.Combobox(form, values=list(MODES.values()), state="readonly", width=40)
         self.mode_box.set(MODES[cfg.mode])
-        self.mode_box.grid(row=4, column=1, sticky="w")
+        self.mode_box.grid(row=5, column=1, sticky="w")
         self.mode_box.bind("<<ComboboxSelected>>", lambda _e: self.change_mode())
 
         self.refresh()
@@ -107,6 +122,9 @@ class MissionTab(ttk.Frame):
         self.label_var.set(label)
         self.time_var.set(_time_text(cfg.time))
         self.date_var.set(cfg.date.isoformat() if cfg.date else "")
+        self.milliseconds_var.set(
+            cfg.show_milliseconds if cfg.show_milliseconds is not None else cfg.date is None
+        )
         self.refresh()
         return True
 
@@ -118,6 +136,10 @@ class MissionTab(ttk.Frame):
     def change_mode(self) -> None:
         mode = next(k for k, v in MODES.items() if v == self.mode_box.get())
         self.host.set_mission_mode(mode)
+        self.refresh()
+
+    def change_milliseconds(self) -> None:
+        self.host.set_mission_milliseconds(self.milliseconds_var.get())
         self.refresh()
 
     def refresh(self) -> None:

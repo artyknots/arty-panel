@@ -97,6 +97,22 @@ def test_dated_countdown_shows_days_without_milliseconds():
     assert format_time(mt.current_snapshot()) == "T-3d 04:00:00"
 
 
+def test_mission_milliseconds_setting_overrides_defaults():
+    wall = [dt.datetime(2026, 12, 12, 14, 0, 0, 500000).timestamp()]
+    no_milliseconds = MissionTimer(
+        MissionTimerConfig(time="18:00", show_milliseconds=False), wall=lambda: wall[0]
+    )
+    with_milliseconds = MissionTimer(
+        MissionTimerConfig(
+            time="18:00", date="2026-12-15", show_milliseconds=True
+        ),
+        wall=lambda: wall[0],
+    )
+
+    assert not no_milliseconds.current_snapshot()["frac"]
+    assert format_time(with_milliseconds.current_snapshot()).endswith(".500")
+
+
 @pytest.mark.parametrize(
     "now, at, day",
     [

@@ -83,10 +83,19 @@ class MissionTimer:
             mode = self._cfg.mode
             if mode in ("auto", "manual"):
                 if self._override is not None:
-                    return self._countdown_locked(*self._override, frac=True)
+                    frac = self._cfg.show_milliseconds
+                    return self._countdown_locked(
+                        *self._override, frac=True if frac is None else frac
+                    )
                 if self._target is not None:
                     return self._countdown_locked(
-                        self._target, self._cfg.label, frac=self._cfg.date is None
+                        self._target,
+                        self._cfg.label,
+                        frac=(
+                            self._cfg.show_milliseconds
+                            if self._cfg.show_milliseconds is not None
+                            else self._cfg.date is None
+                        ),
                     )
 
             now = self._clock()

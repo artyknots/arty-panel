@@ -140,8 +140,10 @@ three tabs:
 
 - **Mission time**: a name and the clock time of T-0, to the millisecond. The
   panel counts `T-` up to it and `T+` after it. Add a date for countdowns over
-  several days (shown as `T-3d 04:00:00`, without milliseconds). You also choose
-  whether the panel shows this or OBS stream/recording time.
+  several days (shown as `T-3d 04:00:00` by default). **Show milliseconds**
+  controls fractional seconds. If unset, time-only and temporary countdowns
+  show milliseconds, while dated countdowns do not.
+  You also choose whether the panel shows this or OBS stream/recording time.
 - **Soundboard**: play and stop sounds, add, edit, remove and reorder them, and
   pick the output device and master volume. Changes redraw the panel at once, and
   a playing sound is highlighted there. It edits the first page that has a sound

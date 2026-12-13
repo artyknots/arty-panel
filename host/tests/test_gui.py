@@ -58,6 +58,7 @@ def test_calls_from_other_threads_run_on_tick(window):
 
 def test_mission_tab_drives_the_timer(window):
     tab = window.mission_tab
+    assert tab.milliseconds_var.get() is True
     tab.label_var.set("LAUNCH")
     tab.time_var.set("18:30")
     tab.date_var.set("2099-01-02")
@@ -65,6 +66,12 @@ def test_mission_tab_drives_the_timer(window):
     assert tab.time_var.get() == "18:30:00"
     assert tab.name_label.cget("text") == "LAUNCH"
     assert tab.value_label.cget("text").startswith("T-")
+    assert tab.milliseconds_var.get() is False
+    assert not window.host.timer.current_snapshot()["frac"]
+
+    tab.milliseconds_check.invoke()
+    assert window.host.cfg.mission_timer.show_milliseconds is True
+    assert window.host.timer.current_snapshot()["frac"]
 
     tab.clear_btn.invoke()
     assert window.host.cfg.mission_timer.time is None

@@ -315,9 +315,22 @@ class App:
     def set_mission(self, label: str, time: str | None, date: str | None = None) -> None:
         """Set T-0 to a clock time (and date); no time clears it. Raises ValueError."""
         self._save_mission(
-            MissionTimerConfig(label=label, mode=self.cfg.mission_timer.mode, time=time, date=date)
+            MissionTimerConfig(
+                label=label,
+                mode=self.cfg.mission_timer.mode,
+                time=time,
+                date=date,
+                show_milliseconds=self.cfg.mission_timer.show_milliseconds,
+            )
         )
         self.timer.reset()
+        self.push_timer()
+
+    def set_mission_milliseconds(self, show: bool) -> None:
+        mission = MissionTimerConfig(
+            **{**self.cfg.mission_timer.model_dump(), "show_milliseconds": show}
+        )
+        self._save_mission(mission)
         self.push_timer()
 
     def set_mission_mode(self, mode: str) -> None:

@@ -134,6 +134,17 @@ def test_mission_time_is_pushed_and_saved(path):
     assert App(make_config(), path).cfg.mission_timer.time is None
 
 
+def test_mission_milliseconds_setting_is_saved_and_pushed(path):
+    app = App(make_config(), path)
+    app.set_mission("LAUNCH", "18:30")
+
+    messages = sent(app, lambda: app.set_mission_milliseconds(False))
+    assert messages[-1]["t"] == "timer" and not messages[-1]["frac"]
+    app.set_mission("NEXT", "18:31")
+    assert not app.timer.current_snapshot()["frac"]
+    assert App(make_config(), path).cfg.mission_timer.show_milliseconds is False
+
+
 def test_toggles_are_saved(path):
     App(make_config(), path).toggle_quiet()
     assert App(make_config(), path).cfg.console.quiet is True

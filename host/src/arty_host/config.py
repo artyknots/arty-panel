@@ -112,6 +112,7 @@ class MissionTimerConfig(BaseModel):
     mode: Literal["auto", "manual", "obs_stream", "obs_record"] = "auto"
     time: dt.time | None = None  # T-0 on the local clock
     date: dt.date | None = None  # for countdowns over several days
+    show_milliseconds: bool | None = None  # None keeps the existing timer-specific default
 
     @field_validator("time", mode="before")
     @classmethod
