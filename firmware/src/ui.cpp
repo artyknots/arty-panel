@@ -74,6 +74,7 @@ static lv_obj_t* s_timer_pill = nullptr;
 static lv_obj_t* s_timer_dot = nullptr;
 static lv_obj_t* s_timer_name_label = nullptr;
 static lv_obj_t* s_timer_val_label = nullptr;
+static lv_obj_t* s_timer_progress = nullptr;
 
 // Time state (local wall-clock seconds since 1970-01-01)
 static bool s_has_time = false;
@@ -175,11 +176,16 @@ static void clock_tick_cb(lv_timer_t*) {
     format_timer(value, buf, sizeof(buf));
     set_clock_text(s_timer_val_label, buf);
 
+    int64_t second_progress = value % 1000;
+    if (second_progress < 0) second_progress += 1000;
+    lv_bar_set_value(s_timer_progress, static_cast<int32_t>(second_progress), LV_ANIM_OFF);
+
     // The panel reaches T-0 on its own, between messages from the host.
     if (s_timer_sign && value >= 0 && !s_timer_past) {
       s_timer_past = true;
       lv_obj_set_style_bg_color(s_timer_dot, lv_color_hex(C_RED), 0);
       lv_obj_set_style_border_color(s_timer_pill, lv_color_hex(C_RED), 0);
+      lv_obj_set_style_bg_color(s_timer_progress, lv_color_hex(C_RED), LV_PART_INDICATOR);
     }
   }
 }
@@ -515,7 +521,7 @@ void ui_init(PressHandler on_press) {
   set_clock_text(s_clock_label, "--:--:--");
 
   s_timer_pill = lv_obj_create(clocks);
-  lv_obj_set_size(s_timer_pill, LV_SIZE_CONTENT, 32);
+  lv_obj_set_size(s_timer_pill, LV_SIZE_CONTENT, 36);
   lv_obj_set_style_radius(s_timer_pill, BAR_RADIUS, 0);
   lv_obj_set_style_bg_color(s_timer_pill, lv_color_hex(C_BAR_SURFACE), 0);
   lv_obj_set_style_border_width(s_timer_pill, 1, 0);
@@ -539,8 +545,29 @@ void ui_init(PressHandler on_press) {
   lv_obj_set_style_text_font(s_timer_name_label, &font_inter_14, 0);
   lv_obj_set_style_text_color(s_timer_name_label, lv_color_hex(C_BAR_MUTED), 0);
 
-  s_timer_val_label = make_clock(s_timer_pill, TIMER_CELLS);
+  lv_obj_t* timer_stack = lv_obj_create(s_timer_pill);
+  lv_obj_remove_style_all(timer_stack);
+  lv_obj_set_size(timer_stack, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_style_pad_row(timer_stack, 2, 0);
+  lv_obj_set_flex_flow(timer_stack, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(timer_stack, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                        LV_FLEX_ALIGN_CENTER);
+  lv_obj_clear_flag(timer_stack, LV_OBJ_FLAG_SCROLLABLE);
+
+  s_timer_val_label = make_clock(timer_stack, TIMER_CELLS);
   set_clock_text(s_timer_val_label, "00:00:00");
+
+  s_timer_progress = lv_bar_create(timer_stack);
+  lv_obj_set_size(s_timer_progress, 108, 3);
+  lv_bar_set_range(s_timer_progress, 0, 1000);
+  lv_bar_set_value(s_timer_progress, 0, LV_ANIM_OFF);
+  lv_obj_set_style_bg_color(s_timer_progress, lv_color_hex(C_BAR_EDGE), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(s_timer_progress, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_width(s_timer_progress, 0, LV_PART_MAIN);
+  lv_obj_set_style_radius(s_timer_progress, 2, LV_PART_MAIN);
+  lv_obj_set_style_bg_color(s_timer_progress, lv_color_hex(s_timer_color), LV_PART_INDICATOR);
+  lv_obj_set_style_bg_opa(s_timer_progress, LV_OPA_COVER, LV_PART_INDICATOR);
+  lv_obj_set_style_radius(s_timer_progress, 2, LV_PART_INDICATOR);
 
   // Right: settings gear + connection status
   s_settings_btn = lv_btn_create(bar);
@@ -715,6 +742,10 @@ void ui_set_timer(const char* label, int64_t ms, bool running, bool sign, bool f
   s_timer_past = false;
 
   if (s_timer_dot) lv_obj_set_style_bg_color(s_timer_dot, lv_color_hex(color), 0);
+  if (s_timer_progress) {
+    lv_obj_set_style_bg_color(s_timer_progress,
+                              lv_color_hex(s_timer_past ? C_RED : color), LV_PART_INDICATOR);
+  }
   if (s_timer_pill) {
     lv_obj_set_style_border_color(s_timer_pill,
                                   lv_color_hex(running ? color : C_BAR_EDGE), 0);
